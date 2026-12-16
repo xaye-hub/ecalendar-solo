@@ -55,9 +55,17 @@ return(
                 const isSelected = isSameDay(item.date, selectedDate);
                 return(
                     <button
-                    key={item.date.toISOString()}//to give each cell a unique 'date-based key 
+                    key={`${item.date.getFullYear()}-${item.date.getMonth() + 1}-${item.date.getDate()}`}//to give each cell a unique 'date-based key 
                     type="button"
                     onClick={() => onSelectDate(item.date)}
+                    aria-label={item.date.toLocaleDateString("en-US",{
+                        weekday:'long',
+                        month:'long',
+                        day:'numeric',
+                        year:'numeric'
+                    })}
+                    aria-pressed={isSelected}
+                    aria-current={isToday ? 'date' : undefined}
                      className={`h-14 sm:h-20 md:h-24 p-1 sm:p-2 flex flex-col items-start justify-start border-b border-r border-gray-100 min-w-0 overflow-hidden transition-colors ${
                         item.isCurrentMonth ? "bg-white text-gray-900" : "bg-gray-50 text-gray-400"
                     } ${isSelected ? "ring-2 ring-inset ring-blue-500 bg-blue-50/30" : "hover:bg-gray-50"}`}
