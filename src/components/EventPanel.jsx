@@ -57,13 +57,7 @@ export default function EventPanel({selectedDate,events=[],onAddEvent,onEditEven
                     <p className='text-sm text-slate-500 mt-0.5'>{formattedHeaderDate}</p>
                 </div>
 
-                <button
-                className='disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0 px-3.5 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 transition-colors'
-                type='button'
-                disabled={!selectedDate}
-                onClick={onAddEvent}>
-                + Add Event
-                </button>
+               
             </div>
 
             <div className='flex-1 mt-4 overflow-y-auto'>
@@ -92,6 +86,15 @@ export default function EventPanel({selectedDate,events=[],onAddEvent,onEditEven
                                 <li className='flex flex-col sm:flex-row sm:items-start justify-between gap-3 p-3 sm:p-4 bg-slate-50  border border-slate-200 rounded-lg  hover:border-slate-300 transition-colors'
                                 key={event.id}
                                 >
+
+                                    <div className='flex items-start gap-3 min-w-0 flex-1'>{/*adding the vertical divider*/}
+                                        {selectedDate && (
+                                            <span
+                                            className='shrink-0 pr-3 border-r border-slate-300 text-lg font-bold text-blue-600'
+                                            >{selectedDate.getDate()}</span>
+                                        )}
+                                   
+
                                     <div className='min-w-0 flex-1'>
                                         {timeRange && (
                                             <span className='inline-block text-xs font-medium text-blue-700 bg-blue-200 px-2 py-0.5 rounded mb-1.5'>
@@ -105,6 +108,7 @@ export default function EventPanel({selectedDate,events=[],onAddEvent,onEditEven
                                             <p className='text-sm text-slate-600 mt-1 break-words'>{event.description}
                                             </p>
                                         )}
+                                    </div>
                                     </div>
 
                                     <div className='flex items-center gap-2 shrink-0 self-end sm:self-start'>
@@ -159,6 +163,15 @@ export default function EventPanel({selectedDate,events=[],onAddEvent,onEditEven
                     </ul>
                 )}
             </div>
+                <div className='pt-4 mt-4 border-t border-slate-200'>
+                    <button className='w-full disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer px-4 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 transition-colors '
+                     type='button'
+                     disabled={!selectedDate}
+                     onClick={onAddEvent}
+                     >
+                        + Add Event
+                    </button>
+                </div>
         </aside>
     )
 }
