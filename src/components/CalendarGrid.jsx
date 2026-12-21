@@ -10,7 +10,16 @@ const isSameDay=(d1,d2)=>{
     )
 }
 
-export default function CalendarGrid({currentDate,selectedDate,onSelectDate}){//declares the component and destructures 3 props ie. the cureent date ,the selected date and the handler function to update that selection
+
+function formatLocalDate(date){
+    if(!date) return '';
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2,'0');
+    const day= String(date.getDate()).padStart(2,'0');
+    return `${year}-${month}-${day}`;
+}
+
+export default function CalendarGrid({currentDate,selectedDate,onSelectDate, events=[]}){//declares the component and destructures 3 props ie. the cureent date ,the selected date and the handler function to update that selection
     const year = currentDate.getFullYear();//extracts the 4 digit year of the monh being  viewd
     const month = currentDate.getMonth();// this one extracts the 0 indexed month ie.jan = 0 dec = 11
     const today = new Date();// gets the real world date so the grid can highlight it
@@ -53,17 +62,24 @@ return(
             {calendarDays.map((item) =>{
                 const isToday = isSameDay(item.date, today);
                 const isSelected = isSameDay(item.date, selectedDate);
+                const cellDateString = formatLocalDate(item.date);//converting item.date to a string 
+                const dayEvents = events.filter((event)=>event.date === cellDateString)//filtering matching events for that cell
+                const formattedDate = item.date.toLocaleDateString('en-US',{
+                weekday:'long',
+                month:'long',
+                day:'numeric',
+                year:'numeric',
+                })
+                const eventSummary = 
+                dayEvents.length > 0 
+                ? `, ${dayEvents.length} ${dayEvents.length === 1 ? 'event' : 'events'}`
+                : '';
                 return(
                     <button
                     key={`${item.date.getFullYear()}-${item.date.getMonth() + 1}-${item.date.getDate()}`}//to give each cell a unique 'date-based key 
                     type="button"
                     onClick={() => onSelectDate(item.date)}
-                    aria-label={item.date.toLocaleDateString("en-US",{
-                        weekday:'long',
-                        month:'long',
-                        day:'numeric',
-                        year:'numeric'
-                    })}
+                    aria-label={`${formattedDate}${eventSummary}`}
                     aria-pressed={isSelected}
                     aria-current={isToday ? 'date' : undefined}
                      className={`h-14 sm:h-20 md:h-24 p-1 sm:p-2 flex flex-col items-start justify-start border-b border-r border-gray-100 min-w-0 overflow-hidden transition-colors ${
@@ -75,7 +91,29 @@ return(
                     }`}
                     >                    
                     {item.date.getDate()}
-                    </span>   
+                    </span>
+
+                    {dayEvents.length > 0 && (//to render up to 3 dots and a plus indicator if there are more than 3 so that tall lists dont overflow on small screens
+                        <div
+                        className='mt-1 flex items-center gap-1' aria-hidden='true'>
+                            {dayEvents.slice(0,3).map((ev)=>(
+                                <span
+                                key={ev.id}
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                    item.isCurrentMonth ? 'bg-blue-600' : 'bg-blue-300'
+                                }`}
+
+                                />
+                            ))}
+                            {dayEvents.length > 3 && (
+                                <span
+                                className='text-[10px] leading-none font-semibold text-blue-600'>
+                                    +{dayEvents.length - 3}
+
+                                </span>
+                            )}
+                        </div>
+                    )}   
                     
                     </button>
                 );
