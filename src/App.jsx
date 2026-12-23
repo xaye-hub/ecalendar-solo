@@ -1,153 +1,173 @@
-/*import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState, useEffect } from "react";
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
-}*/
-import { useState } from 'react';
 import CalendarHeader from './components/CalendarHeader';
+import CalendarGrid from './components/CalendarGrid';
+import EventPanel from './components/EventPanel';
+import AddEventModal from './components/AddEventModal'
 
-export default function App() {
-  const [currentDate, setCurrentDate] = useState(new Date());
+const STORAGE_KEY = 'ecalendar_demo_events_holder';
 
-  const handlePrevMonth = () => {
-    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
-  };
+function formattDateWithOffset(dayOffSet=0){
+    const date=new Date();
+    date.setDate(date.getDate()+dayOffSet)
+    const year =date.getFullYear();
+    const month =String(date.getMonth() + 1).padStart(2,'0');
+    const day = String(date.getDate()).padStart(2,'0');
+    return `${year}-${month}-${day}`;
 
-  const handleNextMonth = () => {
-    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
-  };
+}
+function getInitialEvents(){
+    const saved = localStorage.getItem(STORAGE_KEY);
 
-  const handleToday = () => {
-    setCurrentDate(new Date());
-  };
-
-  return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-md p-6">
-        <CalendarHeader
-          currentDate={currentDate}
-          onPrevMonth={handlePrevMonth}
-          onNextMonth={handleNextMonth}
-          onToday={handleToday}
-        />
-      </div>
-    </div>
-  );
+    if(saved){
+        try{
+            const parsed =JSON.parse(saved);
+            if(Array.isArray(parsed)){
+                return parsed;
+            }
+        } catch{
+         // Fall back if stored data is invalid
+        }
+    }
+    return [
+        {
+            id:'demo-func-1',
+            title:'Corporate Buffet Lunch (45 Pax)',
+            date:formattDateWithOffset(0),
+            startTime:'11:30',
+            endTime:'14:30',
+            description:'Main dining hall setup. Menu: 3-course buffet with vegetarian & gluten-free stations. Kitchen prep starts at 0830.',
+        },
+        {
+            id:'demo-func-2',
+            title:'Private Anniversary Dinner',
+            date:formattDateWithOffset(4),
+            startTime:'18:00',
+            endTime:'22:30',
+            description:'Garden terrace reserved for 30 guests. Plated dinner service, welcome drinks on arrival, and custom cake plating.',
+        },
+        {
+            id:'demo-func-3',
+            title:'Weekend Wedding Reception Tasting',
+            date:formattDateWithOffset(10),
+            startTime:'14:00',
+            endTime:'16:00',
+            description:'Menu and wine pairing tasting for bride, groom and 4 family members. Head Chef and Floor Supervisor to attend.',
+        },
+    ];
 }
 
-//export default App
+export default function App(){
+    const [currentDate, setCurrentDate] = useState(()=>new Date());
+    const [selectedDate, setSelectedDate] = useState(()=> new Date());
+    const [events, setEvents] = useState(getInitialEvents);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingEvent, setEditingEvent] = useState(null);
+
+    useEffect(()=>{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+
+    }, [events]);
+
+    const handlePrevMonth=()=>{
+        setCurrentDate((prev)=> new Date(prev.getFullYear(), prev.getMonth()-1,1));
+
+    }
+
+    const handleNextMonth=()=>{
+        setCurrentDate((prev)=> new Date(prev.getFullYear(), prev.getMonth()+1,1));
+
+    }
+
+    const handleToday=()=>{
+        const today = new Date();
+        setCurrentDate(today);
+        setSelectedDate(today);
+    }
+
+    const handleSelectDate=(date)=>{
+        setSelectedDate(date);
+        if(date.getMonth() !== currentDate.getMonth() || date.getFullYear() !== currentDate.getFullYear()){
+            setCurrentDate(new Date(date.getFullYear(),date.getMonth(),1));
+        };
+    }
+
+    const handleOpenAddModal=()=>{
+        setEditingEvent(null);
+        setIsModalOpen(true);
+    }
+
+    const handleOpenEditModal=(event)=>{
+        setEditingEvent(event);
+        setIsModalOpen(true);
+    }
+
+    const handleCloseModal=()=>{
+        setIsModalOpen(false);
+        setEditingEvent(null);
+    }
+
+    const handleSaveEvent=(eventData)=>{
+        if(editingEvent){
+            setEvents((prev)=>
+            prev.map((ev)=> (ev.id === editingEvent.id ? { ...eventData, id:editingEvent.id } : ev ))
+        );
+        }else{
+            const newEvent = {
+                ...eventData,
+                id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), 
+            };
+            setEvents((prev)=> [...prev, newEvent]);
+        }
+        handleCloseModal();
+    }
+
+    const handleDeleteEvent=(eventId)=> {
+        setEvents((prev)=>prev.filter((ev)=> ev.id !== eventId));
+    };
+
+    return (
+        <div className='min-h-screen bg-slate-50 text-slate-900 flex flex-col'>
+            <CalendarHeader
+            currentDate={currentDate}
+            onPrevMonth={handlePrevMonth}
+            onNextMonth={handleNextMonth}
+            onToday={handleToday}
+             />
+
+              <main className='flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6'>
+            <section className='lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-4'>
+                <CalendarGrid
+                currentDate={currentDate}
+                selectedDate={selectedDate}
+                events={events}
+                onSelectDate={handleSelectDate}
+                />
+                 </section>
+
+                <aside className='lg:col-span-1 bg-white rounded-xl shadow-sm border border-slate-200 p-4'>
+                    <EventPanel
+                    selectedDate={selectedDate}
+                    events={events}
+                    onAddEvent={handleOpenAddModal}
+                    onEditEvent={handleOpenEditModal}
+                    onDeleteEvent={handleDeleteEvent}
+                    />
+
+                </aside>           
+        </main>
+        <AddEventModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSave={handleSaveEvent}
+        selectedDate={selectedDate}
+        editingEvent={editingEvent}/>
+
+        </div>
+
+       
+    )
+
+
+
+}
